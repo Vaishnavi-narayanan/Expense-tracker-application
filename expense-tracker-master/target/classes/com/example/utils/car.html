@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Rental System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(120deg,#6dd5ed,#2193b0,#fbc2eb,#fcb69f);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 540px;
+            background: #ffffffde;
+            margin: 60px auto 0 auto;
+            padding: 2.2rem 1.7rem 1.7rem 1.7rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 42px rgba(44,82,160,0.18);
+            border: 1px solid #e3e3e3;
+        }
+        h1 {
+            text-align: center;
+            color: #2873B8;
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin-bottom: 0.2em;
+            text-shadow: 0 2px 10px #b7e8fa3e;
+        }
+        h2 {
+            text-align: center;
+            color: #893168;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 1.2em;
+        }
+        .car-list-section {
+            margin-bottom: 1.7rem;
+        }
+        ul#car-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul#car-list li {
+            padding: 0.55rem 1rem;
+            margin-bottom: 0.55rem;
+            background: linear-gradient(100deg, #fbc2eb 20%, #a6c1ee 100%);
+            border-radius: 10px;
+            border: 0px solid #dedede;
+            font-size: 1.08rem;
+            color: #205252;
+            box-shadow: 1px 2px 5px #e7d8e3c2;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        ul#car-list li:last-child {
+            margin-bottom: 0;
+        }
+        .action-section,
+        .create-section,
+        .delete-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.1rem;
+            flex-wrap: wrap;
+        }
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            padding: 0.5rem 0.7rem;
+            border: 1.3px solid #a5b5fe;
+            border-radius: 8px;
+            font-size: 1em;
+            background: #eaf7fc;
+            transition: border 0.2s;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border: 2px solid #6dd5ed;
+            background: #e9fcff;
+        }
+        button {
+            padding: 0.55rem 1.1rem;
+            background: linear-gradient(90deg,#348F50 20%,#56b4d3 85%);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 1em;
+            box-shadow: 1px 2px 7px #bbe0ff30;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            margin-left: 0.2rem;
+            margin-right: 0.2rem;
+            transition: background 0.25s, transform 0.1s;
+        }
+        button.delete-btn {
+            background: linear-gradient(90deg,#de2d49 20%, #ffb88c 100%);
+        }
+        button:hover {
+            background: linear-gradient(90deg,#46b68b 20%,#78d0f6 100%);
+            transform: translateY(-2px) scale(1.04);
+        }
+        button.delete-btn:hover {
+            background: linear-gradient(90deg,#bc2640 30%, #ffba7c 90%);
+        }
+        #message {
+            text-align: center;
+            margin-top: 1.05rem;
+            font-weight: bold;
+            font-size: 1.09em;
+            min-height: 1.3em;
+        }
+        #message.success { color: #2DAD5B;}
+        #message.error { color: #de2d49;}
+        #message.info { color: #1486ba;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Car Rental System</h1>
+        <div class="car-list-section">
+            <h2>Available Cars</h2>
+            <ul id="car-list"></ul>
+        </div>
+        <div class="action-section">
+            <input type="text" id="carReg" placeholder="Enter Car Registration Number">
+            <button onclick="rentCar()">Rent Car</button>
+            <button onclick="returnCar()">Return Car</button>
+        </div>
+        <div class="create-section">
+            <input type="text" id="newModel" placeholder="Model">
+            <input type="text" id="newReg" placeholder="Registration Number">
+            <input type="number" id="newRate" placeholder="Rate (₹/day)" min="0">
+            <button onclick="createCar()" style="background:linear-gradient(90deg,#ff7e5f,#feb47b);color:#222;">Add Car</button>
+        </div>
+        <div class="delete-section">
+            <input type="text" id="delReg" placeholder="Delete by Reg. Number">
+            <button class="delete-btn" onclick="deleteCar()">Delete Car</button>
+        </div>
+        <p id="message"></p>
+    </div>
+    <script>
+        let cars = [
+            { model: 'Toyota', registrationNumber: 'ABC123', ratePerDay: 100, available: true },
+            { model: 'Honda', registrationNumber: 'XYZ789', ratePerDay: 80, available: true },
+            { model: 'Hyundai', registrationNumber: 'HYU555', ratePerDay: 90, available: true }
+        ];
+        function displayAvailableCars() {
+            const list = document.getElementById('car-list');
+            list.innerHTML = '';
+            let found = false;
+            cars.forEach(car => {
+                if(car.available) {
+                    let li = document.createElement('li');
+                    li.textContent = `${car.model} | Reg: ${car.registrationNumber} | ₹${car.ratePerDay}/day`;
+                    list.appendChild(li);
+                    found = true;
+                }
+            });
+            if(!found) {
+                let li = document.createElement('li');
+                li.textContent = "No cars available.";
+                list.appendChild(li);
+            }
+        }
+        function rentCar() {
+            const regNum = document.getElementById('carReg').value.trim().toUpperCase();
+            const car = cars.find(c => c.registrationNumber === regNum);
+            if(car && car.available) {
+                car.available = false;
+                showMessage('Car rented successfully!','success');
+                displayAvailableCars();
+            } else if (car && !car.available) {
+                showMessage('Car is already rented out.','error');
+            } else {
+                showMessage('Car not found.','error');
+            }
+        }
+        function returnCar() {
+            const regNum = document.getElementById('carReg').value.trim().toUpperCase();
+            const car = cars.find(c => c.registrationNumber === regNum);
+            if(car && !car.available) {
+                car.available = true;
+                showMessage('Car returned successfully!','success');
+                displayAvailableCars();
+            } else if (car && car.available) {
+                showMessage('Car was not rented.','info');
+            } else {
+                showMessage('Car not found.','error');
+            }
+        }
+        function createCar() {
+            const model = document.getElementById('newModel').value.trim();
+            const reg = document.getElementById('newReg').value.trim().toUpperCase();
+            const rate = Number(document.getElementById('newRate').value.trim());
+            if (!model || !reg || !rate || rate < 0) {
+                showMessage('Please enter valid details for all fields','error');
+                return;
+            }
+            if (cars.some(c => c.registrationNumber === reg)) {
+                showMessage('A car with this registration number already exists.','error');
+                return;
+            }
+            cars.push({ model, registrationNumber: reg, ratePerDay: rate, available: true });
+            showMessage('Car added successfully!','success');
+            document.getElementById('newModel').value='';
+            document.getElementById('newReg').value='';
+            document.getElementById('newRate').value='';
+            displayAvailableCars();
+        }
+        function deleteCar() {
+            const reg = document.getElementById('delReg').value.trim().toUpperCase();
+            const idx = cars.findIndex(c => c.registrationNumber === reg);
+            if (idx === -1) {
+                showMessage('Car not found.','error');
+                return;
+            }
+            cars.splice(idx,1);
+            showMessage('Car deleted successfully!','success');
+            document.getElementById('delReg').value='';
+            displayAvailableCars();
+        }
+        function showMessage(msg, type) {
+            const el = document.getElementById('message');
+            el.textContent = msg;
+            el.className = type;
+        }
+        displayAvailableCars();
+    </script>
+</body>
+</html>
